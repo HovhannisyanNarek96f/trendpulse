@@ -1,0 +1,30 @@
+# How AI agents are used in this repo
+
+This project is built with AI coding agents (Claude Code, OpenAI Codex). The rules are in [AGENTS.md](AGENTS.md). This file records what the agent did and what was verified, so reviewers can see how the code was produced.
+
+## Workflow
+1. **Spec:** write or update a spec in `specs/` with acceptance tests.
+2. **Plan:** the agent reads the spec and code and proposes a plan before editing.
+3. **Implement:** the agent writes code and tests together.
+4. **Verify:** typecheck, tests and build must pass. External integrations are checked against the live APIs.
+5. **Review:** I read every diff before committing, focusing on retries, idempotency, data validation and secrets.
+
+## Log
+
+### v0.1 — ingestion and feed (spec 001), 26 Nov 2026
+- **Agent (Claude Code):** scaffolded the project from spec 001: schema and migration, retrying HTTP client, two source adapters, idempotent upsert, keyset pagination, ingest runner, feed page, API route, 23 tests, CI workflow (25 after the review fixes below).
+- **Verified:**
+  - `typecheck`, `test` (25/25 after review fixes) and `build` pass.
+  - Live run against both APIs: 88 HN stories and 50 GitHub repos fetched.
+  - Full pipeline on PGlite: migrate → ingest both sources → re-ingest (row count unchanged, so idempotent) → paginate.
+- **Caught during the work:**
+  - `typescript@latest` resolved to v7; pinned to v5 for Next.js 15 compatibility.
+  - `zod@3` had a high-severity advisory; moved to Zod 4.
+  - The remaining `npm audit` finding is PostCSS pinned inside Next.js (build-time only).
+- **Bug found in manual verification against Docker Postgres:** `npm run ingest` / `db:migrate` didn't load `.env` (tsx doesn't read it; only Next.js does), so the README quick-start failed with "DATABASE_URL is not set". The unit tests couldn't catch it because they don't read env files. Fixed with `tsx --env-file-if-exists=.env`. This keeps CI working, since CI sets `DATABASE_URL` directly and has no `.env`. Lesson: always run the README steps on a clean shell.
+- **Verified on Docker Postgres 16:** migrate → ingest both sources (87 + 50) → re-ingest (counts unchanged) → `ingest_runs` rows correct → dev server feed and GitHub filter render → API pagination with no overlap between pages → 400s for `limit=500`, a garbage cursor and an unknown source → mobile layout OK.
+- **Pre-commit review fixes:**
+  1. **CI would have failed on a fresh clone.** The committed `next-env.d.ts` referenced `.next/types/routes.d.ts`, which only exists after a build. Now `next-env.d.ts` is git-ignored and `typecheck` runs `next typegen` first.
+  2. **Stored XSS risk:** HN story URLs are user-submitted and were rendered as `href` without a scheme check. Adapters now only emit `http(s)` URLs (GitHub: `https://github.com` only), with tests for `javascript:` and `data:` payloads.
+  3. Ignored IDE folders (`.idea/`, `.vscode/`).
+- **Open:** `EXPLAIN` on a small table shows a sequential scan instead of the feed index. That's expected below a few thousand rows; recheck after real data accumulates (see LEARNING.md §3).

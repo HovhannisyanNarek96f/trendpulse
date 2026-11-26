@@ -1,0 +1,90 @@
+import Link from "next/link";
+
+import { getDb } from "../db/client";
+import type { Item } from "../db/schema";
+import { decodeCursor, listItems, listQuerySchema, type ItemPage } from "../items/repository";
+
+export const dynamic = "force-dynamic";
+
+const SOURCE_LABELS = { hackernews: "Hacker News", github: "GitHub" } as const;
+
+function timeAgo(date: Date, now = Date.now()): string {
+    const minutes = Math.round((now - date.getTime()) / 60_000);
+    if (minutes < 60) return `${Math.max(minutes, 1)}m ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 48) return `${hours}h ago`;
+    return `${Math.round(hours / 24)}d ago`;
+}
+
+function scoreLabel(item: Item): string {
+    return item.source === "github" ? `★ ${item.score.toLocaleString("en-US")}` : `${item.score} points`;
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+    const params = await searchParams;
+    const query = listQuerySchema.safeParse(params);
+    const { source, cursor, limit } = query.success ? query.data : { source: undefined, cursor: undefined, limit: 30 };
+
+    let page: ItemPage | null = null;
+    let error: string | null = null;
+    try {
+        page = await listItems(getDb(), { source, cursor: cursor ? decodeCursor(cursor) : null, limit });
+    } catch (e) {
+        error = e instanceof Error ? e.message : "Unknown error";
+    }
+
+    const filterHref = (s?: string) => (s ? `/?source=${s}` : "/");
+
+    return (
+        <main>
+            <h1>TrendPulse</h1>
+            <p className="subtitle">Fast-rising stories and repositories, newest first.</p>
+
+            <nav className="filters" aria-label="Filter by source">
+                <Link href={filterHref()} aria-current={!source ? "page" : undefined}>
+                    All
+                </Link>
+                {(Object.keys(SOURCE_LABELS) as (keyof typeof SOURCE_LABELS)[]).map(s => (
+                    <Link key={s} href={filterHref(s)} aria-current={source === s ? "page" : undefined}>
+                        {SOURCE_LABELS[s]}
+                    </Link>
+                ))}
+            </nav>
+
+            {error && <p className="notice">Database unavailable: {error}</p>}
+
+            {page && page.items.length === 0 && (
+                <p className="notice">
+                    No items yet. Run <code>npm run ingest</code> to fetch the latest data.
+                </p>
+            )}
+
+            {page && page.items.length > 0 && (
+                <ol className="feed">
+                    {page.items.map(item => (
+                        <li key={item.id}>
+                            <a className="title" href={item.url} target="_blank" rel="noreferrer">
+                                {item.title}
+                            </a>
+                            <div className="meta">
+                                <span className={`badge ${item.source}`}>{SOURCE_LABELS[item.source]}</span>
+                                {scoreLabel(item)}
+                                {item.author ? ` · ${item.author}` : ""} · {timeAgo(item.publishedAt)}
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            )}
+
+            {page?.nextCursor && (
+                <div className="pager">
+                    <Link
+                        href={`/?${new URLSearchParams({ ...(source ? { source } : {}), cursor: page.nextCursor }).toString()}`}
+                    >
+                        Older →
+                    </Link>
+                </div>
+            )}
+        </main>
+    );
+}

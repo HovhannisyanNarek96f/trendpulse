@@ -1,0 +1,55 @@
+import { index, integer, pgEnum, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+
+export const SOURCES = ["hackernews", "github"] as const;
+export type Source = (typeof SOURCES)[number];
+
+export const sourceEnum = pgEnum("source", SOURCES);
+
+export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
+export const runStatusEnum = pgEnum("run_status", RUN_STATUSES);
+
+/**
+ * One row per item seen on a source. (source, external_id) is the natural key, so
+ * re-ingesting the same item updates it instead of creating a duplicate.
+ */
+export const items = pgTable(
+    "items",
+    {
+        id: serial("id").primaryKey(),
+        source: sourceEnum("source").notNull(),
+        externalId: text("external_id").notNull(),
+        title: text("title").notNull(),
+        url: text("url").notNull(),
+        author: text("author"),
+        score: integer("score").notNull().default(0),
+        publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+        firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
+        lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    table => [
+        uniqueIndex("items_source_external_id_uq").on(table.source, table.externalId),
+        // Serves the feed query: ORDER BY published_at DESC, id DESC with keyset pagination.
+        index("items_published_at_id_idx").on(table.publishedAt.desc(), table.id.desc()),
+        index("items_source_published_at_idx").on(table.source, table.publishedAt.desc()),
+    ]
+);
+
+/** Audit log of ingestion runs: what ran, when, how much it fetched, and why it failed. */
+export const ingestRuns = pgTable(
+    "ingest_runs",
+    {
+        id: serial("id").primaryKey(),
+        source: sourceEnum("source").notNull(),
+        status: runStatusEnum("status").notNull().default("running"),
+        startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+        finishedAt: timestamp("finished_at", { withTimezone: true }),
+        fetched: integer("fetched").notNull().default(0),
+        upserted: integer("upserted").notNull().default(0),
+        error: text("error"),
+    },
+    table => [index("ingest_runs_source_started_at_idx").on(table.source, table.startedAt.desc())]
+);
+
+export type Item = typeof items.$inferSelect;
+export type NewItem = typeof items.$inferInsert;
+export type IngestRun = typeof ingestRuns.$inferSelect;

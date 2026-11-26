@@ -1,0 +1,34 @@
+{
+  "hits": [
+    {
+      "objectID": "41000001",
+      "title": "Show HN: A tiny vector database in Rust",
+      "url": "https://example.com/vecdb",
+      "author": "alice",
+      "points": 312,
+      "created_at_i": 1764150000
+    },
+    {
+      "objectID": "41000002",
+      "title": "Ask HN: How do you evaluate LLM output in CI?",
+      "url": null,
+      "author": "bob",
+      "points": 128,
+      "created_at_i": 1764140000
+    },
+    {
+      "objectID": "41000003",
+      "title": null,
+      "url": "https://example.com/untitled",
+      "author": "carol",
+      "points": 90,
+      "created_at_i": 1764130000
+    },
+    {
+      "objectID": 41000004,
+      "title": "Malformed: objectID is a number",
+      "points": 70,
+      "created_at_i": 1764120000
+    }
+  ]
+}
