@@ -1,5 +1,7 @@
 # TrendPulse
 
+[![CI](https://github.com/HovhannisyanNarek96f/trendpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/HovhannisyanNarek96f/trendpulse/actions/workflows/ci.yml)
+
 Collects fast-rising items from **Hacker News** and **GitHub** into **PostgreSQL** and shows them as a paginated feed. Built spec-first with AI coding agents; see [AI_WORKFLOW.md](AI_WORKFLOW.md).
 
 **Stack:** Next.js 15 (App Router) · TypeScript · PostgreSQL 16 · Drizzle ORM · Zod · Vitest · PGlite · GitHub Actions
