@@ -7,7 +7,7 @@ async function main() {
     if (!url) throw new Error("DATABASE_URL is not set");
 
     // Single connection: migrations should not run in parallel.
-    const sql = postgres(url, { max: 1 });
+    const sql = postgres(url, { max: 1, onnotice: () => {} });
     try {
         await migrate(drizzle(sql), { migrationsFolder: "./drizzle" });
         console.log("[migrate] done");

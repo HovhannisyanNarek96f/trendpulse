@@ -1,8 +1,8 @@
-import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Db } from "../db/client";
-import { items, SOURCES, type Item, type Source } from "../db/schema";
+import { CATEGORIES, itemClassifications, items, SOURCES, type Category, type Item, type Source } from "../db/schema";
 import type { NormalizedItem } from "../sources/types";
 
 const UPSERT_CHUNK = 500;
@@ -62,22 +62,27 @@ export function decodeCursor(value: string): Cursor | null {
 
 export const listQuerySchema = z.object({
     source: z.enum(SOURCES).optional(),
+    category: z.enum(CATEGORIES).optional(),
     cursor: z.string().max(200).optional(),
     limit: z.coerce.number().int().min(1).max(100).default(30),
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
 
+/** An item as shown in the feed: the row plus its current category (null until classified). */
+export type FeedItem = Item & { category: Category | null };
+
 export interface ItemPage {
-    items: Item[];
+    items: FeedItem[];
     nextCursor: string | null;
 }
 
 export async function listItems(
     db: Db,
-    query: { source?: Source; cursor?: Cursor | null; limit: number }
+    query: { source?: Source; category?: Category; cursor?: Cursor | null; limit: number }
 ): Promise<ItemPage> {
     const conditions: SQL[] = [];
     if (query.source) conditions.push(eq(items.source, query.source));
+    if (query.category) conditions.push(eq(itemClassifications.category, query.category));
     if (query.cursor) {
         // Row-value comparison matches the (published_at DESC, id DESC) index order exactly.
         conditions.push(
@@ -86,8 +91,9 @@ export async function listItems(
     }
 
     const rows = await db
-        .select()
+        .select({ ...getTableColumns(items), category: itemClassifications.category })
         .from(items)
+        .leftJoin(itemClassifications, eq(itemClassifications.itemId, items.id))
         .where(conditions.length ? and(...conditions) : undefined)
         .orderBy(desc(items.publishedAt), desc(items.id))
         .limit(query.limit + 1);

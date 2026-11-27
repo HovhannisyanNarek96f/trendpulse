@@ -6,19 +6,19 @@ import { decodeCursor, listItems, listQuerySchema } from "../../../items/reposit
 
 export const dynamic = "force-dynamic";
 
-// GET /api/items?source=github&limit=20&cursor=<opaque>
+// GET /api/items?source=github&category=ai&limit=20&cursor=<opaque>
 export async function GET(request: NextRequest) {
     const parsed = listQuerySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
     if (!parsed.success) {
         return NextResponse.json({ error: "Invalid query", details: z.flattenError(parsed.error) }, { status: 400 });
     }
 
-    const { source, cursor, limit } = parsed.data;
+    const { source, category, cursor, limit } = parsed.data;
     const decoded = cursor ? decodeCursor(cursor) : null;
     if (cursor && !decoded) {
         return NextResponse.json({ error: "Invalid cursor" }, { status: 400 });
     }
 
-    const page = await listItems(getDb(), { source, cursor: decoded, limit });
+    const page = await listItems(getDb(), { source, category, cursor: decoded, limit });
     return NextResponse.json(page);
 }

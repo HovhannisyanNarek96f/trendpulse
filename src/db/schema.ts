@@ -1,9 +1,25 @@
-import { index, integer, pgEnum, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const SOURCES = ["hackernews", "github"] as const;
 export type Source = (typeof SOURCES)[number];
 
 export const sourceEnum = pgEnum("source", SOURCES);
+
+/** Topic categories (spec 002). Definitions live in src/classify/categories.ts. */
+export const CATEGORIES = [
+    "ai",
+    "devtools",
+    "software",
+    "security",
+    "infrastructure",
+    "hardware",
+    "science",
+    "gaming",
+    "business",
+    "other",
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const categoryEnum = pgEnum("category", CATEGORIES);
 
 export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
 export const runStatusEnum = pgEnum("run_status", RUN_STATUSES);
@@ -52,6 +68,27 @@ export const ingestRuns = pgTable(
     table => [index("ingest_runs_source_started_at_idx").on(table.source, table.startedAt.desc())]
 );
 
+/**
+ * The current classification of an item. `classifier` identifies what produced it
+ * (e.g. "openai:gpt-4.1-mini:v1"), so a model or prompt change re-classifies automatically.
+ */
+export const itemClassifications = pgTable(
+    "item_classifications",
+    {
+        itemId: integer("item_id")
+            .primaryKey()
+            .references(() => items.id, { onDelete: "cascade" }),
+        category: categoryEnum("category").notNull(),
+        confidence: real("confidence").notNull(),
+        classifier: text("classifier").notNull(),
+        inputTokens: integer("input_tokens"),
+        outputTokens: integer("output_tokens"),
+        classifiedAt: timestamp("classified_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    table => [index("item_classifications_category_idx").on(table.category, table.itemId)]
+);
+
 export type Item = typeof items.$inferSelect;
 export type NewItem = typeof items.$inferInsert;
 export type IngestRun = typeof ingestRuns.$inferSelect;
+export type ItemClassification = typeof itemClassifications.$inferSelect;

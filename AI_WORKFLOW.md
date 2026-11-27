@@ -28,3 +28,20 @@ This project is built with AI coding agents (Claude Code, OpenAI Codex). The rul
   2. **Stored XSS risk:** HN story URLs are user-submitted and were rendered as `href` without a scheme check. Adapters now only emit `http(s)` URLs (GitHub: `https://github.com` only), with tests for `javascript:` and `data:` payloads.
   3. Ignored IDE folders (`.idea/`, `.vscode/`).
 - **Open:** `EXPLAIN` on a small table shows a sequential scan instead of the feed index. That's expected below a few thousand rows; recheck after real data accumulates (see LEARNING.md §3).
+
+### Ingest hardening, 27 Nov 2026
+- **Agent:** added the `skipped` counter (adapters return `{ items, skipped }`), and a per-source `pg_try_advisory_xact_lock` so overlapping runs (a cron plus a manual run, or a duplicate SQS delivery) don't double-ingest. The work runs in a savepoint so a failed upsert still records a failed run.
+- **Verified:** PGlite tests, plus a **two-session test on real Postgres**: one session holds the lock, the second run returns `locked`, a different source isn't blocked, and a run after release succeeds. Live ingest shows `skipped=0` for both sources.
+
+### v0.2 — LLM classifier and evals (spec 002), 27 Nov 2026
+- **Agent:** categories rubric, OpenAI classifier (strict JSON schema via `fetchJson`), keyword baseline, incremental `classify` job, metrics (P/R/F1, macro averages, confusion matrix, latency percentiles), eval CLI with a precision gate and multi-model comparison, feed category filter. 100-item golden set from live data.
+- **Verified:**
+  - 46 tests.
+  - Heuristic eval: 86.2% macro precision.
+  - The gate exits 1 at a 0.95 threshold.
+  - `classify` on 181 live items, and a re-run is a no-op.
+  - Category filter in the UI and API; an unknown category returns 400.
+- **Not verified:** the OpenAI path against the live API (no key on this machine). The request and response handling is covered by tests with a fake `fetch`. The `eval-llm` CI job runs once an `OPENAI_API_KEY` repository secret is added.
+- **Caught in review:**
+  - The heuristic rules were tuned while looking at the golden set (leakage), so its 86% is optimistic. Live data shows the gap: 29% of items fall back to `other`, vs 14% in gold. Documented in `evals/README.md`, and the heuristic gate is treated as a harness regression check only.
+  - Golden labels were drafted by the agent and need human review.

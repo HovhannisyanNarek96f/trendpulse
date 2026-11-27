@@ -5,6 +5,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { Db } from "../src/db/client";
 import * as schema from "../src/db/schema";
+import { classifyPending } from "../src/classify/run";
+import type { Classifier } from "../src/classify/types";
 import { runIngest } from "../src/ingest/run";
 import { decodeCursor, encodeCursor, listItems, upsertItems } from "../src/items/repository";
 import type { NormalizedItem } from "../src/sources/types";
@@ -24,7 +26,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-    await client.exec("TRUNCATE items, ingest_runs RESTART IDENTITY");
+    await client.exec("TRUNCATE items, ingest_runs, item_classifications RESTART IDENTITY CASCADE");
 });
 
 const item = (n: number, overrides: Partial<NormalizedItem> = {}): NormalizedItem => ({
@@ -142,5 +144,66 @@ describe("runIngest", () => {
         const [run] = await db.select().from(schema.ingestRuns);
         expect(run).toMatchObject({ status: "failed", fetched: 2 });
         expect(await db.select().from(schema.items)).toHaveLength(0);
+    });
+});
+
+describe("classifyPending", () => {
+    const fixed = (id: string, category: "ai" | "security", fail?: (title: string) => boolean): Classifier => ({
+        id,
+        async classify({ title }) {
+            if (fail?.(title)) throw new Error(`cannot classify ${title}`);
+            return { category, confidence: 0.9, usage: { inputTokens: 100, outputTokens: 5 } };
+        },
+    });
+
+    it("classifies only pending items and is a no-op on re-run", async () => {
+        await upsertItems(db, [item(1), item(2), item(3)]);
+
+        const first = await classifyPending(db, fixed("test:v1", "ai"));
+        expect(first).toMatchObject({ pending: 3, classified: 3, failed: 0, inputTokens: 300, outputTokens: 15 });
+
+        const second = await classifyPending(db, fixed("test:v1", "ai"));
+        expect(second).toMatchObject({ pending: 0, classified: 0 });
+    });
+
+    it("re-classifies everything when the classifier id changes", async () => {
+        await upsertItems(db, [item(1), item(2)]);
+        await classifyPending(db, fixed("test:v1", "ai"));
+
+        const result = await classifyPending(db, fixed("test:v2", "security"));
+        expect(result.classified).toBe(2);
+        const rows = await db.select().from(schema.itemClassifications);
+        expect(rows.map(r => [r.category, r.classifier])).toEqual([
+            ["security", "test:v2"],
+            ["security", "test:v2"],
+        ]);
+    });
+
+    it("counts failures without stopping the batch, and retries them next run", async () => {
+        await upsertItems(db, [item(1), item(2), item(3)]);
+        const result = await classifyPending(db, fixed("test:v1", "ai", t => t === "Story 2"));
+        expect(result).toMatchObject({ classified: 2, failed: 1, firstError: "cannot classify Story 2" });
+
+        const retry = await classifyPending(db, fixed("test:v1", "ai"));
+        expect(retry).toMatchObject({ pending: 1, classified: 1 });
+    });
+
+    it("feeds categories into listItems and filters by category with pagination", async () => {
+        await upsertItems(db, Array.from({ length: 6 }, (_, i) => item(i + 1)));
+        // Odd items are security, even items are ai.
+        await classifyPending(db, {
+            id: "test:v1",
+            async classify({ title }) {
+                return { category: Number(title.split(" ")[1]) % 2 ? "security" : "ai", confidence: 1 };
+            },
+        });
+
+        const all = await listItems(db, { limit: 10 });
+        expect(all.items.every(i => i.category !== null)).toBe(true);
+
+        const page1 = await listItems(db, { category: "security", limit: 2 });
+        const page2 = await listItems(db, { category: "security", limit: 2, cursor: decodeCursor(page1.nextCursor!) });
+        expect([...page1.items, ...page2.items].map(i => i.externalId)).toEqual(["5", "3", "1"]);
+        expect(page2.nextCursor).toBeNull();
     });
 });

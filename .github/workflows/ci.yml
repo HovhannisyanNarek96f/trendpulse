@@ -53,6 +53,9 @@ jobs:
       - name: Unit + integration tests (PGlite and real Postgres)
         run: npm test
 
+      - name: Eval gate — heuristic baseline (no API key needed)
+        run: npm run eval -- --classifier heuristic --min-macro-precision 0.80 > /dev/null
+
       - name: Schema and migrations are in sync
         run: |
           npx drizzle-kit generate --name ci-drift-check
@@ -64,3 +67,27 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Spec 002: gate the LLM classifier on the golden set. Runs only when the OPENAI_API_KEY
+  # repository secret is configured (forks and PRs from forks don't get secrets).
+  eval-llm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Skip without an API key
+        if: env.OPENAI_API_KEY == ''
+        run: echo "::notice::OPENAI_API_KEY secret not set; LLM eval skipped."
+      - if: env.OPENAI_API_KEY != ''
+        run: npm ci
+      - name: Eval gate — OpenAI classifier (macro precision >= 0.80)
+        if: env.OPENAI_API_KEY != ''
+        run: npm run eval -- --classifier openai --min-macro-precision 0.80 --report eval-report.md
+      - if: always() && env.OPENAI_API_KEY != ''
+        run: cat eval-report.md >> "$GITHUB_STEP_SUMMARY"

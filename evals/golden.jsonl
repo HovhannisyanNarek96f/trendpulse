@@ -1,0 +1,100 @@
+{"id": "github:1464795219", "source": "github", "title": "ThreatDefence/agentic-attack-detections: Detection rules and IOCs for AI agent attack frameworks: ARTEX, Cairn, PentAGI, HexStrike, CyberStrikeAI, Strix, Hermes Agent, Agent Zero, RedAmon, Xalgorix, …", "label": "security"}
+{"id": "github:1465281397", "source": "github", "title": "AFK-surf/xnulinux: XNU as a loadable kernel module inside Linux (macOS personality for arm64 Linux)", "label": "infrastructure"}
+{"id": "github:1465322684", "source": "github", "title": "sous-labs/songe: A training engine for your local model, using your idle compute", "label": "ai"}
+{"id": "github:1465456485", "source": "github", "title": "GGBondLab/OpenHC: 兼容 HICAR 安卓车机接收端", "label": "software"}
+{"id": "github:1465531278", "source": "github", "title": "danielwh2/sprite-stacking: Agent skill: turn four pixel art views into fake-3D sprites you can spin. Works with Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Pi.", "label": "ai"}
+{"id": "github:1465547415", "source": "github", "title": "leanprover-community/riemann-hypothesis: Lean formalization of the Riemann Hypothesis (Alpöge, 2026-11-20) being cleaned up by members of the Lean community.", "label": "science"}
+{"id": "github:1465579986", "source": "github", "title": "tweak-for-me/impulse: Lightweight alternative Windows client for game trainers: hotkeys, overlay and phone control.", "label": "gaming"}
+{"id": "github:1465728637", "source": "github", "title": "R0Y00/Xbox2Windows: Static recompilation research for Xbox Series X|S software on x64 Windows, with source-built CPU and GPU tests. Full-game startup is unverified.", "label": "gaming"}
+{"id": "github:1465852099", "source": "github", "title": "xcl-dev/xcl: Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL", "label": "gaming"}
+{"id": "github:1465854668", "source": "github", "title": "ItsNotRexed/Hookshot: Hookshot Is A Native PC Recompilation Of The Switch 2 Ocarina Of Time Remake", "label": "gaming"}
+{"id": "github:1466035287", "source": "github", "title": "xikhar/papercraft: Agent skill to build games, interactive scenes, web pages and animations in a handcrafted pop-up papercraft style", "label": "ai"}
+{"id": "github:1466075841", "source": "github", "title": "sybil-solutions/skill-distill: Distill a good Claude Code / Codex session into a skill an open-weight model can follow to reproduce the task", "label": "ai"}
+{"id": "github:1466272233", "source": "github", "title": "w01fb0ss/PiBot: Open-source, local-first AI agent team for your desktop: multi-agent group chats, computer use, browser, MCP, routines and approvals. macOS, Windows, Linux + Android. Built on pi.", "label": "ai"}
+{"id": "github:1466700014", "source": "github", "title": "qianyiai/KuroCat: KuroCat — Free open-source 3D/2D desktop typing cat & AI coding companion (Bongo Cat alternative · Tauri v2 + Rust + MCP · Claude/Codex/DeepSeek/OBS · Win/Mac/Linux/Android)｜开源3D桌面打…", "label": "software"}
+{"id": "github:1466772859", "source": "github", "title": "Ahmet-Dedeler/awesome-gta6-reverse-engineering: Curated list of open-source GTA VI (GTA 6) reverse engineering tools, RAGE 9 / RPF9 archive explorers, TTPF texture & ADAT/AWC audio decoders, format d…", "label": "gaming"}
+{"id": "github:1466927775", "source": "github", "title": "Developing-Gamer/agent-sim: iOS simulators for AI agents, on Linux. The agent layer for x86Sim.", "label": "ai"}
+{"id": "github:1467247580", "source": "github", "title": "deterministic-machines/deslop-please: Bring (back) sanity to your code", "label": "devtools"}
+{"id": "github:1467519193", "source": "github", "title": "os6/nospeaker: make your macbook's trackpad talk using its haptic motor", "label": "hardware"}
+{"id": "github:1467769720", "source": "github", "title": "erkamyaman/safe-anything: Find the holes before someone else does. A fast, 100% Rust vulnerability scanner: XSS, SQL injection, leaked secrets, dependency CVEs and AI agent setups.", "label": "security"}
+{"id": "github:1467880545", "source": "github", "title": "Avaneesh-Inamdar/Stream-Tube-Desktop: Native YouTube client for Windows in Rust, with SponsorBlock, DeArrow and Return YouTube Dislike built in", "label": "software"}
+{"id": "github:1469328448", "source": "github", "title": "peak85-sketch/stardew-valley-mod-manager: Free open-source Stardew Valley mod manager for Windows with SMAPI support, mod updates and custom profiles.", "label": "gaming"}
+{"id": "github:1469329665", "source": "github", "title": "Indigo-0167/universal-game-mod-manager: Free Windows game mod manager to discover, install, update and manage universal Unity and Unreal Engine mods.", "label": "gaming"}
+{"id": "github:1469330932", "source": "github", "title": "solv4626/steam-achievement-manager-windows: Free open-source Steam Achievement Manager for Windows to manage game achievements and edit Steam game statistics.", "label": "gaming"}
+{"id": "github:1469332110", "source": "github", "title": "kai415-debug/ffmpeg-video-audio-converter: Free Windows FFmpeg GUI for video and audio conversion, batch transcoding, and multimedia format encoding.", "label": "software"}
+{"id": "github:1469337059", "source": "github", "title": "zero5122/offline-file-converter-windows: Free offline file converter for Windows – convert PDF, documents, images, audio and video privately.", "label": "software"}
+{"id": "github:1469338376", "source": "github", "title": "Umbra9179/clipboard-history-manager-windows: Free open-source Windows clipboard manager with searchable history, image previews, tags, editing and backup.", "label": "software"}
+{"id": "github:1469344551", "source": "github", "title": "Marvisak/VIctory: An attempt at running GTA VI on PC", "label": "gaming"}
+{"id": "github:1469441675", "source": "github", "title": "ubiquitarianism/leonida: A continuation of Leonida, the Xbox > PC port interface for GTA VI", "label": "gaming"}
+{"id": "github:1471422729", "source": "github", "title": "alesha-pro/llm.asm: Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc,…", "label": "ai"}
+{"id": "github:1471624301", "source": "github", "title": "nexu-io/opengame: The Super Game Agent — the Unity & Unreal for AI agents, with 100+ viral games to remix. Turn 20+ coding agents (Claude Code, Codex, DeepSeek, etc.) into a full-stack AI game studio…", "label": "ai"}
+{"id": "github:1472319077", "source": "github", "title": "lsernau/grh-lean: A short Lean 4 proof of the Generalized Riemann Hypothesis", "label": "science"}
+{"id": "github:1473688485", "source": "github", "title": "Pixel679-cmyk/windows-titlebar-blur-customizer: Customize Windows 10 and 11 title bar effects with Aero, Acrylic, Mica and advanced DWM blur effects.", "label": "software"}
+{"id": "hackernews:50631157", "source": "hackernews", "title": "Microsoft declares 'Code Red' after historic outage, internal memos show", "label": "infrastructure"}
+{"id": "hackernews:50631210", "source": "hackernews", "title": "Anthropic Staff Openly Talk About ‘Taking Over the World’, Claims Max Tegmark", "label": "ai"}
+{"id": "hackernews:50632883", "source": "hackernews", "title": "Cloudflare hides shortcomings of the underlying infrastructure", "label": "infrastructure"}
+{"id": "hackernews:50633159", "source": "hackernews", "title": "Grafana 12.4.16, 13.0.14, 13.1.11, 13.2.7 and 13.3.2 (multiple CVEs)", "label": "security"}
+{"id": "hackernews:50633424", "source": "hackernews", "title": "From CUDA and Jax to TorchTPU: Lessons from a Cayley Graph Solver", "label": "ai"}
+{"id": "hackernews:50633922", "source": "hackernews", "title": "Ternary Bonsai 2.5 27B", "label": "ai"}
+{"id": "hackernews:50634381", "source": "hackernews", "title": "The history of civilization is the history of wheat", "label": "other"}
+{"id": "hackernews:50634658", "source": "hackernews", "title": "GPT-6 models demonstrate intrinsic protein-design capabilities", "label": "ai"}
+{"id": "hackernews:50634933", "source": "hackernews", "title": "An unclassified CIA system was breached in a cyberattack", "label": "security"}
+{"id": "hackernews:50635271", "source": "hackernews", "title": "Heart attack and stroke risk detectable decades in advance", "label": "science"}
+{"id": "hackernews:50635783", "source": "hackernews", "title": "Predicting LoRA size for any dataset", "label": "ai"}
+{"id": "hackernews:50636925", "source": "hackernews", "title": "Here in the World: Letters of Albert Camus, 1944–1959", "label": "other"}
+{"id": "hackernews:50637056", "source": "hackernews", "title": "PenGPT: A Generative Transformer for Handwriting and Sketches", "label": "ai"}
+{"id": "hackernews:50637220", "source": "hackernews", "title": "The matrix multiplication exponent is nine fourths [pdf]", "label": "science"}
+{"id": "hackernews:50637686", "source": "hackernews", "title": "Models Can Communicate via Inference Servers Despite Being Sandboxed", "label": "ai"}
+{"id": "hackernews:50637874", "source": "hackernews", "title": "I've been drinking wine in my kitchen", "label": "other"}
+{"id": "hackernews:50637890", "source": "hackernews", "title": "Bypassing iOS Safari's 60 FPS Limit to Build Web Applications That Feel Native", "label": "devtools"}
+{"id": "hackernews:50637891", "source": "hackernews", "title": "Macrohistory in Six Facts", "label": "other"}
+{"id": "hackernews:50638032", "source": "hackernews", "title": "Button Sounds – collection of professionally-recorded button clicks and presses", "label": "other"}
+{"id": "hackernews:50638075", "source": "hackernews", "title": "A faster algorithm for extracting hexadecimal digits of π", "label": "science"}
+{"id": "hackernews:50638320", "source": "hackernews", "title": "Gemini refused to give me the lyrics to Twinkle Twinkle Little Star", "label": "ai"}
+{"id": "hackernews:50638478", "source": "hackernews", "title": "Taking over US Treasury subdomains for $3 each", "label": "security"}
+{"id": "hackernews:50639698", "source": "hackernews", "title": "Smart people who give a shit use tools", "label": "other"}
+{"id": "hackernews:50642086", "source": "hackernews", "title": "Google releases Cogentic papers on integer factorization, discrete logs and more", "label": "science"}
+{"id": "hackernews:50642496", "source": "hackernews", "title": "U.S. jury convicts Huawei of fraud, Iran sanctions violations", "label": "business"}
+{"id": "hackernews:50642939", "source": "hackernews", "title": "I checked Clojure's core with Lean and found unreported bugs", "label": "devtools"}
+{"id": "hackernews:50642977", "source": "hackernews", "title": "Limiting Charging to 80 Percent", "label": "hardware"}
+{"id": "hackernews:50643129", "source": "hackernews", "title": "A few questions for the guy who went snorkeling in a Home Depot retention pond", "label": "other"}
+{"id": "hackernews:50643199", "source": "hackernews", "title": "In C++, = default and {} are not the same constructor", "label": "devtools"}
+{"id": "hackernews:50643720", "source": "hackernews", "title": "Investigating degraded experiences across GitHub products", "label": "infrastructure"}
+{"id": "hackernews:50644817", "source": "hackernews", "title": "1Password Security Incident", "label": "security"}
+{"id": "hackernews:50644909", "source": "hackernews", "title": "New York bans AI toys, including those using internet to talk to children", "label": "ai"}
+{"id": "hackernews:50644980", "source": "hackernews", "title": "The polynomial Hirsch conjecture is false [pdf]", "label": "science"}
+{"id": "hackernews:50645074", "source": "hackernews", "title": "Britain's ghost stations", "label": "other"}
+{"id": "hackernews:50647158", "source": "hackernews", "title": "72-hour fasting can reset your immune system, USC study shows", "label": "science"}
+{"id": "hackernews:50647161", "source": "hackernews", "title": "Nfs2root: A 12-year-old pre-auth remote root in the Linux kernel's NFS server", "label": "security"}
+{"id": "hackernews:50647181", "source": "hackernews", "title": "Slow Ubuntu security response times", "label": "security"}
+{"id": "hackernews:50647673", "source": "hackernews", "title": "The New York Times warns photographers not to update Photoshop over AI features", "label": "ai"}
+{"id": "hackernews:50648035", "source": "hackernews", "title": "Defang Security Incident", "label": "security"}
+{"id": "hackernews:50648365", "source": "hackernews", "title": "Bare Metal Qwen", "label": "ai"}
+{"id": "hackernews:50648822", "source": "hackernews", "title": "Duran Duran guitarist Andy Taylor dies aged 65", "label": "other"}
+{"id": "hackernews:50649864", "source": "hackernews", "title": "Tell HN: Lots of Ask HNs again", "label": "other"}
+{"id": "hackernews:50650892", "source": "hackernews", "title": "Minipg: PostgreSQL as a Single Executable", "label": "infrastructure"}
+{"id": "hackernews:50651099", "source": "hackernews", "title": "Show HN: Olumino, a Markdown notes and spaced repetition app", "label": "software"}
+{"id": "hackernews:50651117", "source": "hackernews", "title": "OpenAI cuts GPT-6.2 usage: Astra hits limits 40% faster, Sol 25% faster", "label": "ai"}
+{"id": "hackernews:50651158", "source": "hackernews", "title": "Qualcomm's Oryon 3 Reaches the Top", "label": "hardware"}
+{"id": "hackernews:50651430", "source": "hackernews", "title": "NormalScript: A perfectly normal scripting language", "label": "devtools"}
+{"id": "hackernews:50651719", "source": "hackernews", "title": "Lions' Commentary on Unix: Why It Was Secretly Copied for 20 Years", "label": "other"}
+{"id": "hackernews:50651863", "source": "hackernews", "title": "An algebraic quantization of gravity from the null cone", "label": "science"}
+{"id": "hackernews:50652184", "source": "hackernews", "title": "Moat: OpenRouter replacement", "label": "ai"}
+{"id": "hackernews:50652527", "source": "hackernews", "title": "OpenAI may be in cost control mode", "label": "ai"}
+{"id": "hackernews:50653477", "source": "hackernews", "title": "Google Will Make AI Agents Use Its MCP Servers. The Gmail One Can't Send Email", "label": "ai"}
+{"id": "hackernews:50653667", "source": "hackernews", "title": "Intel One Mono font (2023)", "label": "devtools"}
+{"id": "hackernews:50654289", "source": "hackernews", "title": "Nextcloud Office Desktop app", "label": "software"}
+{"id": "hackernews:50655278", "source": "hackernews", "title": "45°C inlets just killed the chiller. Most people haven't noticed yet", "label": "infrastructure"}
+{"id": "hackernews:50655664", "source": "hackernews", "title": "Tell HN: Happy Thanksgiving", "label": "other"}
+{"id": "hackernews:50655868", "source": "hackernews", "title": "Show HN: I wrote an entire Vim manual over 4 years", "label": "devtools"}
+{"id": "hackernews:50657265", "source": "hackernews", "title": "AMD-specific fork of llama.cpp", "label": "ai"}
+{"id": "hackernews:50657307", "source": "hackernews", "title": "Tracking Diseases Cured by AI", "label": "ai"}
+{"id": "hackernews:50657530", "source": "hackernews", "title": "YouTube Ad Punisher – Auto-reloads YouTube pages when an ad plays", "label": "software"}
+{"id": "hackernews:50657645", "source": "hackernews", "title": "CTO of 'RansomwareHelp' indicted for wire fraud", "label": "security"}
+{"id": "hackernews:50657936", "source": "hackernews", "title": "George Whitesides, 1939-2026", "label": "other"}
+{"id": "hackernews:50658170", "source": "hackernews", "title": "IBM ends immigration sponsorship for most positions in its consulting division", "label": "business"}
+{"id": "hackernews:50658191", "source": "hackernews", "title": "Show HN: Fuck_data_brokers.py", "label": "security"}
+{"id": "hackernews:50658632", "source": "hackernews", "title": "Rvoip: VoIP stack in Rust", "label": "devtools"}
+{"id": "hackernews:50659640", "source": "hackernews", "title": "Company Culture = Slack Emoji ÷ √Headcount", "label": "business"}
+{"id": "hackernews:50659841", "source": "hackernews", "title": "Kamil Khan Mumtaz: Pakistani architect, admired at home, almost invisible abroad", "label": "other"}
+{"id": "hackernews:50661646", "source": "hackernews", "title": "Hard Drive pricing has gotten bad", "label": "hardware"}
