@@ -16,7 +16,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16-alpine
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -33,6 +33,9 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse
       # Enables tests that need real Postgres sessions (e.g. advisory-lock concurrency).
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse
+      # Runs the real embedding-model test; the model is cached between runs (below).
+      RUN_MODEL_TESTS: "1"
+      TRANSFORMERS_CACHE_DIR: /home/runner/.cache/trendpulse-models
 
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +46,12 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/trendpulse-models
+          key: models-all-MiniLM-L6-v2-q8
 
       - name: Typecheck
         run: npm run typecheck

@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -7,8 +8,11 @@ import type { Db } from "../src/db/client";
 import * as schema from "../src/db/schema";
 import { classifyPending } from "../src/classify/run";
 import type { Classifier } from "../src/classify/types";
+import { createHashingEmbedder } from "../src/embeddings/hashing";
+import { embedPending } from "../src/embeddings/run";
 import { runIngest } from "../src/ingest/run";
 import { decodeCursor, encodeCursor, listItems, upsertItems } from "../src/items/repository";
+import { getItem, nearestItems, similarItems } from "../src/items/similar";
 import type { NormalizedItem } from "../src/sources/types";
 
 // Real Postgres (PGlite, in-process WASM) with the real migrations: no Docker needed.
@@ -16,7 +20,7 @@ let client: PGlite;
 let db: Db;
 
 beforeAll(async () => {
-    client = new PGlite();
+    client = new PGlite({ extensions: { vector } });
     db = drizzle(client, { schema }) as unknown as Db;
     await migrate(drizzle(client), { migrationsFolder: "drizzle" });
 });
@@ -26,7 +30,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-    await client.exec("TRUNCATE items, ingest_runs, item_classifications RESTART IDENTITY CASCADE");
+    await client.exec("TRUNCATE items, ingest_runs, item_classifications, item_embeddings RESTART IDENTITY CASCADE");
 });
 
 const item = (n: number, overrides: Partial<NormalizedItem> = {}): NormalizedItem => ({
@@ -205,5 +209,47 @@ describe("classifyPending", () => {
         const page2 = await listItems(db, { category: "security", limit: 2, cursor: decodeCursor(page1.nextCursor!) });
         expect([...page1.items, ...page2.items].map(i => i.externalId)).toEqual(["5", "3", "1"]);
         expect(page2.nextCursor).toBeNull();
+    });
+});
+
+describe("embeddings and similar items (pgvector)", () => {
+    const embedder = createHashingEmbedder();
+    const titled = (n: number, title: string) => item(n, { title });
+
+    it("embeds pending items once, and re-embeds when the model changes", async () => {
+        await upsertItems(db, [titled(1, "Rust web framework"), titled(2, "Postgres vector search")]);
+        expect(await embedPending(db, embedder, { batchSize: 1 })).toEqual({ pending: 2, embedded: 2 });
+        expect(await embedPending(db, embedder)).toEqual({ pending: 0, embedded: 0 });
+
+        const other = { ...embedder, id: "hashing:v2" };
+        expect(await embedPending(db, other)).toEqual({ pending: 2, embedded: 2 });
+        const rows = await db.select().from(schema.itemEmbeddings);
+        expect(rows.every(r => r.model === "hashing:v2" && r.embedding.length === schema.EMBEDDING_DIMENSIONS)).toBe(true);
+    });
+
+    it("returns the nearest items by cosine similarity, excluding the item itself", async () => {
+        await upsertItems(db, [
+            titled(1, "Postgres vector search with pgvector"),
+            titled(2, "pgvector vector search tuning for Postgres"),
+            titled(3, "Chocolate cake recipe"),
+            titled(4, "Postgres replication guide"),
+        ]);
+        await embedPending(db, embedder);
+
+        const similar = await similarItems(db, 1, { limit: 3 });
+        expect(similar!.map(s => s.externalId)).toEqual(["2", "4", "3"]);
+        expect(similar![0]!.similarity).toBeGreaterThan(similar![2]!.similarity);
+        expect(similar![0]!.similarity).toBeLessThanOrEqual(1);
+    });
+
+    it("returns null for an item without an embedding, and finds items for a free-text vector", async () => {
+        await upsertItems(db, [titled(1, "Rust compiler release"), titled(2, "Kubernetes autoscaling")]);
+        expect(await similarItems(db, 1)).toBeNull();
+
+        await embedPending(db, embedder);
+        const [query] = await embedder.embed(["kubernetes"]);
+        const hits = await nearestItems(db, query!, { model: embedder.id, limit: 1 });
+        expect(hits.map(h => h.externalId)).toEqual(["2"]);
+        expect(await getItem(db, 999)).toBeNull();
     });
 });

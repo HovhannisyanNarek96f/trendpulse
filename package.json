@@ -16,9 +16,11 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "ingest": "tsx --env-file-if-exists=.env scripts/ingest.ts",
     "classify": "tsx --env-file-if-exists=.env scripts/classify.ts",
-    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts"
+    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
+    "embed": "tsx --env-file-if-exists=.env scripts/embed.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "drizzle-orm": "^0.45.4",
     "next": "^15.5.29",
     "postgres": "^4.1.1",
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite-pgvector": "^0.1.0",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
