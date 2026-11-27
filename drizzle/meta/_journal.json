@@ -15,6 +15,13 @@
       "when": 1795758049521,
       "tag": "0001_ingest_runs_skipped",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795758363367,
+      "tag": "0002_item_classifications",
+      "breakpoints": true
     }
   ]
 }

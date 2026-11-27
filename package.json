@@ -14,7 +14,9 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
-    "ingest": "tsx --env-file-if-exists=.env scripts/ingest.ts"
+    "ingest": "tsx --env-file-if-exists=.env scripts/ingest.ts",
+    "classify": "tsx --env-file-if-exists=.env scripts/classify.ts",
+    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

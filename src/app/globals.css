@@ -121,6 +121,19 @@ ol.feed a.title:hover {
     background: var(--gh);
 }
 
+.badge.category {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: none;
+}
+
+nav.filters.categories a {
+    padding: 2px 10px;
+    font-size: 13px;
+}
+
 .pager {
     margin-top: 16px;
     text-align: right;
