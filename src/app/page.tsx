@@ -2,23 +2,11 @@ import Link from "next/link";
 
 import { getDb } from "../db/client";
 import { CATEGORIES, type Category, type Source } from "../db/schema";
-import { decodeCursor, listItems, listQuerySchema, type FeedItem, type ItemPage } from "../items/repository";
+import { decodeCursor, listItems, listQuerySchema, type ItemPage } from "../items/repository";
+import { SOURCE_LABELS } from "./format";
+import { ItemMeta } from "./ItemMeta";
 
 export const dynamic = "force-dynamic";
-
-const SOURCE_LABELS = { hackernews: "Hacker News", github: "GitHub" } as const;
-
-function timeAgo(date: Date, now = Date.now()): string {
-    const minutes = Math.round((now - date.getTime()) / 60_000);
-    if (minutes < 60) return `${Math.max(minutes, 1)}m ago`;
-    const hours = Math.round(minutes / 60);
-    if (hours < 48) return `${hours}h ago`;
-    return `${Math.round(hours / 24)}d ago`;
-}
-
-function scoreLabel(item: FeedItem): string {
-    return item.source === "github" ? `★ ${item.score.toLocaleString("en-US")}` : `${item.score} points`;
-}
 
 type Filters = { source?: Source; category?: Category; cursor?: string };
 
@@ -88,12 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                             <a className="title" href={item.url} target="_blank" rel="noreferrer">
                                 {item.title}
                             </a>
-                            <div className="meta">
-                                <span className={`badge ${item.source}`}>{SOURCE_LABELS[item.source]}</span>
-                                {item.category && <span className="badge category">{item.category}</span>}
-                                {scoreLabel(item)}
-                                {item.author ? ` · ${item.author}` : ""} · {timeAgo(item.publishedAt)}
-                            </div>
+                            <ItemMeta item={item} />
                         </li>
                     ))}
                 </ol>

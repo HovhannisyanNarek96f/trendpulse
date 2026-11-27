@@ -1,4 +1,4 @@
-import { index, integer, pgEnum, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, real, serial, text, timestamp, uniqueIndex, vector } from "drizzle-orm/pg-core";
 
 export const SOURCES = ["hackernews", "github"] as const;
 export type Source = (typeof SOURCES)[number];
@@ -86,6 +86,24 @@ export const itemClassifications = pgTable(
         classifiedAt: timestamp("classified_at", { withTimezone: true }).notNull().defaultNow(),
     },
     table => [index("item_classifications_category_idx").on(table.category, table.itemId)]
+);
+
+/** all-MiniLM-L6-v2 output size (spec 003). Changing the model's dimensions needs a migration. */
+export const EMBEDDING_DIMENSIONS = 384;
+
+/** One embedding per item (title text). `model` lets a model change re-embed automatically. */
+export const itemEmbeddings = pgTable(
+    "item_embeddings",
+    {
+        itemId: integer("item_id")
+            .primaryKey()
+            .references(() => items.id, { onDelete: "cascade" }),
+        model: text("model").notNull(),
+        embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+        embeddedAt: timestamp("embedded_at", { withTimezone: true }).notNull().defaultNow(),
+    },
+    // HNSW: approximate nearest neighbours, no training step, good recall; cosine because vectors are normalized.
+    table => [index("item_embeddings_hnsw_idx").using("hnsw", table.embedding.op("vector_cosine_ops"))]
 );
 
 export type Item = typeof items.$inferSelect;
