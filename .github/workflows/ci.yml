@@ -77,6 +77,85 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Spec 006: Playwright against a production build, seeded into its own database.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Playwright (desktop + mobile)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  # Spec 006: both images build, migrations run from the tools image, the web image is healthy.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: trendpulse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build web image
+        run: docker build -t trendpulse-web .
+      - name: Build tools image
+        run: docker build -t trendpulse-tools --target tools .
+      - name: Migrate with the tools image
+        run: docker run --rm --network host -e DATABASE_URL trendpulse-tools npm run db:migrate
+      - name: Web image serves and is healthy
+        run: |
+          docker run -d --name web --network host -e DATABASE_URL trendpulse-web
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health; then echo; break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS "http://localhost:3000/api/items?limit=1"
+          test "$(docker inspect -f '{{.Config.User}}' trendpulse-web)" = "node"
+      - if: failure()
+        run: docker logs web || true
+
   # Spec 004: the AWS stack must type-check, pass its assertions and synthesize (no AWS credentials needed).
   infra:
     runs-on: ubuntu-latest

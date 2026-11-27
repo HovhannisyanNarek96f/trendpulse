@@ -14,3 +14,10 @@ next-env.d.ts
 # Editors
 .idea/
 .vscode/
+
+# Separate build output for E2E runs (NEXT_DIST_DIR)
+.next-e2e/
+
+# Playwright
+playwright-report/
+test-results/

@@ -1,0 +1,15 @@
+.git
+node_modules
+.next
+.next-e2e
+infra/node_modules
+infra/cdk.out
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+coverage
+.idea
+.vscode
+*.tsbuildinfo

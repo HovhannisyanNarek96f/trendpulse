@@ -1,10 +1,13 @@
 import { connect } from "../src/db/client";
+import { startTelemetry } from "../src/telemetry/node";
 import { SOURCES, type Source } from "../src/db/schema";
 import { runIngest, SKIPPED_RATIO_WARN, skippedRatio } from "../src/ingest/run";
 import { fetchers } from "../src/sources";
 
 // Usage: npm run ingest              -> all sources
 //        npm run ingest -- github    -> one source
+const shutdownTelemetry = startTelemetry("trendpulse-ingest");
+
 async function main() {
     const requested = process.argv.slice(2);
     const unknown = requested.filter(s => !(SOURCES as readonly string[]).includes(s));
@@ -45,7 +48,10 @@ async function main() {
     process.exitCode = failed ? 1 : 0;
 }
 
-main().catch(error => {
-    console.error("[ingest] fatal:", error);
-    process.exit(1);
-});
+main()
+    .catch(error => {
+        console.error("[ingest] fatal:", error);
+        process.exitCode = 1;
+    })
+    // Flush spans before the process exits.
+    .finally(() => shutdownTelemetry());

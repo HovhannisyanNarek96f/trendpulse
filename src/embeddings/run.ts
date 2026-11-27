@@ -2,6 +2,7 @@ import { desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 
 import type { Db } from "../db/client";
 import { itemEmbeddings, items } from "../db/schema";
+import { withSpan } from "../telemetry/tracing";
 import type { Embedder } from "./types";
 
 export interface EmbedRunResult {
@@ -29,7 +30,9 @@ export async function embedPending(
     let embedded = 0;
     for (let i = 0; i < pending.length; i += batchSize) {
         const batch = pending.slice(i, i + batchSize);
-        const vectors = await embedder.embed(batch.map(item => item.title));
+        const vectors = await withSpan("embeddings.batch", { "gen_ai.request.model": embedder.id, "trendpulse.batch.size": batch.length }, () =>
+            embedder.embed(batch.map(item => item.title))
+        );
         const values = batch.map((item, j) => ({ itemId: item.id, model: embedder.id, embedding: vectors[j]! }));
 
         await db

@@ -15,5 +15,14 @@ services:
       interval: 5s
       retries: 10
 
+  # Optional tracing backend (spec 006): docker compose --profile observability up -d
+  # UI: http://localhost:16686 · OTLP/HTTP: http://localhost:4318
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    profiles: [observability]
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+
 volumes:
   pgdata:
