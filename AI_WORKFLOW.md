@@ -71,3 +71,11 @@ This project is built with AI coding agents (Claude Code, OpenAI Codex). The rul
   - The **bundled** worker from `cdk.out` processed a real SQS-shaped event against Docker Postgres: live HN ingest (79), EMF line, classify, malformed message rejected.
 - **Not verified:** a real deploy (no AWS account on this machine). Deploy steps and cost are in the spec.
 - **Design note:** embeddings stay out of Lambda (ONNX + model > 250 MB zip limit). Recorded in the spec with options.
+
+### v0.5 — MCP server (spec 005), 27 Nov 2026
+- **Agent:** FTS GIN index and `searchItems`; MCP server with three read-only tools (input and output schemas, tool errors as results, untrusted-content note); stdio entry point; smoke client; `.mcp.json`.
+- **Verified:**
+  - 65 tests, including MCP protocol tests with a real `Client` over an in-memory transport.
+  - `npm run mcp:smoke` drove the real stdio server against live data; semantic search found a relevant item with no keyword overlap.
+  - FTS query uses the GIN index.
+- **Caught:** Postgres NOTICEs are printed to stdout by default in postgres-js, which would corrupt the stdio protocol. They're now silenced in the shared client.

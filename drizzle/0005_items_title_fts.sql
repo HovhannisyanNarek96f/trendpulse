@@ -1,0 +1,1 @@
+CREATE INDEX "items_title_fts_idx" ON "items" USING gin (to_tsvector('english', "title"));
