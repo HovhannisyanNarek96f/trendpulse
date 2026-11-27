@@ -1,3 +1,7 @@
+import type { Span } from "@opentelemetry/api";
+
+import { withSpan } from "../telemetry/tracing";
+
 export class HttpError extends Error {
     constructor(
         readonly status: number,
@@ -49,6 +53,20 @@ export function parseRetryAfter(header: string | null, now: number): number | un
  * Never retries other 4xx: those are our bug or a permanent condition.
  */
 export async function fetchJson(url: string, init: RequestInit = {}, options: RetryOptions = {}): Promise<unknown> {
+    const method = (init.method ?? "GET").toUpperCase();
+    const target = new URL(url);
+    // Query strings can carry user input; record host and path only.
+    const attributes = { "http.request.method": method, "server.address": target.host, "url.path": target.pathname };
+    return withSpan(`HTTP ${method} ${target.host}`, attributes, span => fetchJsonWithRetries(url, method, init, options, span));
+}
+
+async function fetchJsonWithRetries(
+    url: string,
+    method: string,
+    init: RequestInit,
+    options: RetryOptions,
+    span: Span
+): Promise<unknown> {
     const {
         retries = 3,
         baseDelayMs = 500,
@@ -60,14 +78,14 @@ export async function fetchJson(url: string, init: RequestInit = {}, options: Re
         now = Date.now,
     } = options;
 
-    const method = (init.method ?? "GET").toUpperCase();
-
     for (let attempt = 0; ; attempt++) {
+        span.setAttribute("http.request.resend_count", attempt);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
 
         try {
             const res = await fetchImpl(url, { ...init, signal: controller.signal });
+            span.setAttribute("http.response.status_code", res.status);
 
             if (res.ok) return await res.json();
 

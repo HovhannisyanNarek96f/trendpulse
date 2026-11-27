@@ -4,6 +4,7 @@ import { rowsOf, type Db } from "../db/client";
 import { ingestRuns, SOURCES, type Source } from "../db/schema";
 import { upsertItems } from "../items/repository";
 import type { FetchContext, SourceFetcher } from "../sources/types";
+import { withSpan } from "../telemetry/tracing";
 
 /** First key of the two-key advisory lock; identifies "ingest" locks among any other advisory locks. */
 export const INGEST_LOCK_NAMESPACE = 7001;
@@ -38,6 +39,19 @@ export function skippedRatio(result: Pick<RunResult, "fetched" | "skipped">): nu
  * - **Never throws for source failures:** one broken source must not stop the others.
  */
 export async function runIngest(db: Db, source: Source, fetcher: SourceFetcher, ctx: FetchContext): Promise<RunResult> {
+    return withSpan("ingest.run", { "trendpulse.source": source }, async span => {
+        const result = await runIngestTx(db, source, fetcher, ctx);
+        span.setAttributes({
+            "trendpulse.run.status": result.status,
+            "trendpulse.run.fetched": result.fetched,
+            "trendpulse.run.upserted": result.upserted,
+            "trendpulse.run.skipped": result.skipped,
+        });
+        return result;
+    });
+}
+
+async function runIngestTx(db: Db, source: Source, fetcher: SourceFetcher, ctx: FetchContext): Promise<RunResult> {
     return db.transaction(async tx => {
         const [lock] = rowsOf<{ locked: boolean }>(
             await tx.execute(

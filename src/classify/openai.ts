@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CATEGORIES } from "../db/schema";
 import { fetchJson, type RetryOptions } from "../lib/http";
 import { CATEGORY_DEFINITIONS, TIE_BREAK_RULES } from "./categories";
+import { withSpan } from "../telemetry/tracing";
 import type { Classification, Classifier, ClassifyInput } from "./types";
 
 export const PROMPT_VERSION = "v1";
@@ -66,43 +67,60 @@ export interface OpenAIClassifierOptions {
 }
 
 export function createOpenAIClassifier({ apiKey, model = DEFAULT_OPENAI_MODEL, http }: OpenAIClassifierOptions): Classifier {
+    async function complete(input: ClassifyInput): Promise<Classification> {
+        const body = await fetchJson(
+            API,
+            {
+                method: "POST",
+                headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    model,
+                    messages: [
+                        { role: "system", content: SYSTEM_PROMPT },
+                        { role: "user", content: buildUserMessage(input) },
+                    ],
+                    response_format: {
+                        type: "json_schema",
+                        json_schema: { name: "trend_classification", strict: true, schema: RESPONSE_JSON_SCHEMA },
+                    },
+                }),
+            },
+            { timeoutMs: 30_000, ...http }
+        );
+
+        const completion = completionSchema.parse(body);
+        const message = completion.choices[0]!.message;
+        if (message.refusal) throw new Error(`Model refused: ${message.refusal.slice(0, 200)}`);
+        if (!message.content) throw new Error("Model returned no content");
+
+        const answer = answerSchema.parse(JSON.parse(message.content));
+        return {
+            category: answer.category,
+            confidence: Math.min(1, Math.max(0, answer.confidence)),
+            usage: completion.usage && {
+                inputTokens: completion.usage.prompt_tokens,
+                outputTokens: completion.usage.completion_tokens,
+            },
+        };
+    }
+
     return {
         id: `openai:${model}:${PROMPT_VERSION}`,
-        async classify(input: ClassifyInput): Promise<Classification> {
-            const body = await fetchJson(
-                API,
-                {
-                    method: "POST",
-                    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        model,
-                        messages: [
-                            { role: "system", content: SYSTEM_PROMPT },
-                            { role: "user", content: buildUserMessage(input) },
-                        ],
-                        response_format: {
-                            type: "json_schema",
-                            json_schema: { name: "trend_classification", strict: true, schema: RESPONSE_JSON_SCHEMA },
-                        },
-                    }),
-                },
-                { timeoutMs: 30_000, ...http }
+        classify(input) {
+            // OpenTelemetry GenAI semantic conventions (gen_ai.*): tracing backends can show model and tokens.
+            return withSpan(
+                `chat ${model}`,
+                { "gen_ai.operation.name": "chat", "gen_ai.system": "openai", "gen_ai.request.model": model },
+                async span => {
+                    const result = await complete(input);
+                    span.setAttributes({
+                        "gen_ai.usage.input_tokens": result.usage?.inputTokens ?? 0,
+                        "gen_ai.usage.output_tokens": result.usage?.outputTokens ?? 0,
+                        "trendpulse.category": result.category,
+                    });
+                    return result;
+                }
             );
-
-            const completion = completionSchema.parse(body);
-            const message = completion.choices[0]!.message;
-            if (message.refusal) throw new Error(`Model refused: ${message.refusal.slice(0, 200)}`);
-            if (!message.content) throw new Error("Model returned no content");
-
-            const answer = answerSchema.parse(JSON.parse(message.content));
-            return {
-                category: answer.category,
-                confidence: Math.min(1, Math.max(0, answer.confidence)),
-                usage: completion.usage && {
-                    inputTokens: completion.usage.prompt_tokens,
-                    outputTokens: completion.usage.completion_tokens,
-                },
-            };
         },
     };
 }

@@ -79,3 +79,22 @@ This project is built with AI coding agents (Claude Code, OpenAI Codex). The rul
   - `npm run mcp:smoke` drove the real stdio server against live data; semantic search found a relevant item with no keyword overlap.
   - FTS query uses the GIN index.
 - **Caught:** Postgres NOTICEs are printed to stdout by default in postgres-js, which would corrupt the stdio protocol. They're now silenced in the shared client.
+
+### v1.0 — Playwright, OpenTelemetry, production images (spec 006), 27 Nov 2026
+- **Agent:**
+  - Playwright suite (desktop + mobile) on the standalone build with an isolated seeded DB
+  - OpenTelemetry spans (ingest, HTTP, GenAI, MCP) with a lean OTel 3.x setup and the Next.js instrumentation hook
+  - Jaeger compose profile, `/api/health`
+  - multi-target Dockerfile; CI `e2e` and `docker` jobs; deploy guide
+- **Verified:**
+  - 70 unit/integration tests; **14/14 E2E**.
+  - Traces from ingest, classify and the web server visible in Jaeger.
+  - Both images built.
+  - The real embedding model runs inside the Linux tools image.
+  - The web image is healthy against Postgres and runs as a non-root user.
+- **Caught during verification:**
+  1. The first E2E run hung: Playwright starts `webServer` *before* `globalSetup`, so waiting on `/api/health` (which needs the not-yet-created DB) never succeeded. Readiness now uses `/`.
+  2. `next start` doesn't support `output: standalone`. E2E now runs the standalone `server.js`, i.e. the production artifact.
+  3. `RUN chown -R` doubled the tools image (+1.28 GB layer). Replaced with `COPY --chown`.
+  4. No web spans the first time: the batch exporter flushes every 5 s, and the server was killed before that. A verification-method error, not a code bug.
+- **Not done:** public deploy (needs a hosting account) and Lambda tracing. Both are documented.

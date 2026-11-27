@@ -3,6 +3,7 @@ import { desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { itemClassifications, items } from "../db/schema";
 import { mapWithConcurrency } from "../lib/concurrency";
+import { withSpan } from "../telemetry/tracing";
 import type { Classifier } from "./types";
 
 export interface ClassifyRunResult {
@@ -18,10 +19,26 @@ export interface ClassifyRunResult {
  * Classifies items that have no classification, or one produced by a different classifier id.
  * Idempotent (upsert on item_id) and incremental, so it is safe to run on a schedule.
  */
-export async function classifyPending(
+export function classifyPending(
     db: Db,
     classifier: Classifier,
-    { limit = 200, concurrency = 4 }: { limit?: number; concurrency?: number } = {}
+    options: { limit?: number; concurrency?: number } = {}
+): Promise<ClassifyRunResult> {
+    return withSpan("classify.pending", { "trendpulse.classifier": classifier.id }, async span => {
+        const result = await classifyPendingInner(db, classifier, options);
+        span.setAttributes({
+            "trendpulse.classify.pending": result.pending,
+            "trendpulse.classify.classified": result.classified,
+            "trendpulse.classify.failed": result.failed,
+        });
+        return result;
+    });
+}
+
+async function classifyPendingInner(
+    db: Db,
+    classifier: Classifier,
+    { limit = 200, concurrency = 4 }: { limit?: number; concurrency?: number }
 ): Promise<ClassifyRunResult> {
     const pending = await db
         .select({ id: items.id, title: items.title, source: items.source })
