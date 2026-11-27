@@ -20,7 +20,9 @@
     "embed": "tsx --env-file-if-exists=.env scripts/embed.ts",
     "mcp": "tsx --env-file-if-exists=.env scripts/mcp.ts",
     "mcp:smoke": "tsx --env-file-if-exists=.env scripts/mcp-smoke.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "drills": "tsx drills/scenarios.ts",
+    "drills:upstream": "tsx drills/fake-upstream.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

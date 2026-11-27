@@ -89,6 +89,11 @@ describe("GitHub adapter", () => {
         expect(skipped).toBe(2);
     });
 
+    it("uses an overridable endpoint (failure drills)", () => {
+        expect(buildGithubUrl(new Date(), "http://localhost:4010/github").startsWith("http://localhost:4010/github?q=")).toBe(true);
+        expect(buildHackerNewsUrl(new Date(), "http://localhost:4010/hn").startsWith("http://localhost:4010/hn?tags=")).toBe(true);
+    });
+
     it("searches repos created in the last 7 days, most stars first", () => {
         const url = new URL(buildGithubUrl(new Date("2026-11-26T12:00:00Z")));
         expect(url.searchParams.get("q")).toBe("created:>2026-11-19");

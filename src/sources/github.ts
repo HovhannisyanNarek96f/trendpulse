@@ -3,7 +3,7 @@ import { z } from "zod";
 import { fetchJson } from "../lib/http";
 import type { FetchContext, FetchResult, NormalizedItem } from "./types";
 
-const API = "https://api.github.com/search/repositories";
+export const GITHUB_API = "https://api.github.com/search/repositories";
 export const GITHUB_LOOKBACK_DAYS = 7;
 const MAX_TITLE = 200;
 
@@ -21,10 +21,10 @@ const repoSchema = z.object({
 export const githubResponseSchema = z.object({ items: z.array(z.unknown()) });
 
 /** "Trending" approximation: repos created in the last week, most-starred first. */
-export function buildGithubUrl(now: Date): string {
+export function buildGithubUrl(now: Date, endpoint = GITHUB_API): string {
     const since = new Date(now.getTime() - GITHUB_LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
     const params = new URLSearchParams({ q: `created:>${since}`, sort: "stars", order: "desc", per_page: "50" });
-    return `${API}?${params.toString()}`;
+    return `${endpoint}?${params.toString()}`;
 }
 
 export function parseGithub(body: unknown): FetchResult {
@@ -64,6 +64,6 @@ export async function fetchGithub(ctx: FetchContext): Promise<FetchResult> {
     // Optional: raises the search rate limit from 10 to 30 requests/minute.
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    const body = await fetchJson(buildGithubUrl(ctx.now), { headers }, ctx.http);
+    const body = await fetchJson(buildGithubUrl(ctx.now, ctx.env?.GITHUB_API_URL || GITHUB_API), { headers }, ctx.http);
     return parseGithub(body);
 }

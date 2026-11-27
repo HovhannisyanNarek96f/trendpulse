@@ -97,6 +97,9 @@ Same rule: close the file and explain each section out loud. Budget ~2 hours per
 - GenAI semantic conventions: `gen_ai.usage.input_tokens` is how cost dashboards are built.
 - Docker: multi-stage builds, why `COPY --chown` instead of `RUN chown -R` (layer duplication: 1.28 GB), why Debian slim and not Alpine (glibc binaries), and the non-root user.
 
+## Failure drills
+After each section above, run the matching drill in [docs/FAILURE_DRILLS.md](docs/FAILURE_DRILLS.md) and fill in "My notes" yourself. These become your interview stories (§1 → drill 1, §8 → drills 2–3, §4 → drill 4, §5 → drill 5, §9 → drill 6, §3 → drill 8).
+
 ## Your first own PRs (write these yourself, with or without an agent, but understand every line)
 1. **Holdout eval set:** label 30 *new* items (ingested after 27 Nov) into `evals/holdout.jsonl` and report heuristic and LLM scores on it. This quantifies the leakage from §9.
 2. **Similarity eval:** 20 pairs that should be similar and 20 that shouldn't. Report how well MiniLM separates them (§10).

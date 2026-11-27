@@ -98,3 +98,8 @@ This project is built with AI coding agents (Claude Code, OpenAI Codex). The rul
   3. `RUN chown -R` doubled the tools image (+1.28 GB layer). Replaced with `COPY --chown`.
   4. No web spans the first time: the batch exporter flushes every 5 s, and the server was killed before that. A verification-method error, not a code bug.
 - **Not done:** public deploy (needs a hosting account) and Lambda tracing. Both are documented.
+
+### Failure drill kit, 27 Nov 2026
+- **Agent:** `docs/FAILURE_DRILLS.md` (11 drills), a fake upstream with 11 failure modes (`npm run drills:upstream`), drill scenarios against a separate `trendpulse_drills` DB (`npm run drills`), endpoint overrides (`HN_API_URL`, `GITHUB_API_URL`, `OPENAI_BASE_URL`), and a shared `ensureDatabase` (also used by E2E setup).
+- **Verified:** only the tooling. Every scenario script runs, and each upstream mode produces its failure through the real `ingest`/`classify` scripts. Unit and E2E tests pass.
+- **Not done by the agent, on purpose:** the drills themselves. The "My notes" sections are filled in by me as I run each drill, and committed separately.

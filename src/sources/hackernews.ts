@@ -3,7 +3,7 @@ import { z } from "zod";
 import { fetchJson } from "../lib/http";
 import type { FetchContext, FetchResult, NormalizedItem } from "./types";
 
-const API = "https://hn.algolia.com/api/v1/search_by_date";
+export const HN_API = "https://hn.algolia.com/api/v1/search_by_date";
 export const HN_MIN_POINTS = 50;
 export const HN_LOOKBACK_HOURS = 48;
 
@@ -21,14 +21,15 @@ const hitSchema = z.object({
 
 export const hnResponseSchema = z.object({ hits: z.array(z.unknown()) });
 
-export function buildHackerNewsUrl(now: Date): string {
+/** `endpoint` is overridable (HN_API_URL) so failure drills can point at a fake upstream. */
+export function buildHackerNewsUrl(now: Date, endpoint = HN_API): string {
     const since = Math.floor(now.getTime() / 1000) - HN_LOOKBACK_HOURS * 3600;
     const params = new URLSearchParams({
         tags: "story",
         numericFilters: `points>=${HN_MIN_POINTS},created_at_i>${since}`,
         hitsPerPage: "100",
     });
-    return `${API}?${params.toString()}`;
+    return `${endpoint}?${params.toString()}`;
 }
 
 /**
@@ -63,6 +64,6 @@ export function parseHackerNews(body: unknown): FetchResult {
 }
 
 export async function fetchHackerNews(ctx: FetchContext): Promise<FetchResult> {
-    const body = await fetchJson(buildHackerNewsUrl(ctx.now), {}, ctx.http);
+    const body = await fetchJson(buildHackerNewsUrl(ctx.now, ctx.env?.HN_API_URL || HN_API), {}, ctx.http);
     return parseHackerNews(body);
 }
