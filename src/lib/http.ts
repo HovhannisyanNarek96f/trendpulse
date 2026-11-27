@@ -43,7 +43,8 @@ export function parseRetryAfter(header: string | null, now: number): number | un
 }
 
 /**
- * GET a JSON document with timeouts and bounded retries.
+ * Fetch a JSON document with timeouts and bounded retries. Only use it for idempotent requests
+ * (GET, or a POST with no side effects such as an LLM completion): a retried request may run twice.
  * Retries: network errors, timeouts, 408/425/429/5xx. Honors Retry-After (capped at maxDelayMs).
  * Never retries other 4xx: those are our bug or a permanent condition.
  */
@@ -58,6 +59,8 @@ export async function fetchJson(url: string, init: RequestInit = {}, options: Re
         random = Math.random,
         now = Date.now,
     } = options;
+
+    const method = (init.method ?? "GET").toUpperCase();
 
     for (let attempt = 0; ; attempt++) {
         const controller = new AbortController();
@@ -75,12 +78,12 @@ export async function fetchJson(url: string, init: RequestInit = {}, options: Re
                 continue;
             }
 
-            throw new HttpError(res.status, url, `GET ${url} failed with ${res.status} after ${attempt + 1} attempt(s)`);
+            throw new HttpError(res.status, url, `${method} ${url} failed with ${res.status} after ${attempt + 1} attempt(s)`);
         } catch (error) {
             if (error instanceof HttpError) throw error;
             if (attempt >= retries) {
                 const reason = error instanceof Error ? error.message : String(error);
-                throw new Error(`GET ${url} failed after ${attempt + 1} attempt(s): ${reason}`);
+                throw new Error(`${method} ${url} failed after ${attempt + 1} attempt(s): ${reason}`);
             }
             await sleep(backoffDelay(attempt, baseDelayMs, maxDelayMs, random));
         } finally {

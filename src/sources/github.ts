@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { fetchJson } from "../lib/http";
-import type { FetchContext, NormalizedItem } from "./types";
+import type { FetchContext, FetchResult, NormalizedItem } from "./types";
 
 const API = "https://api.github.com/search/repositories";
 export const GITHUB_LOOKBACK_DAYS = 7;
@@ -27,13 +27,17 @@ export function buildGithubUrl(now: Date): string {
     return `${API}?${params.toString()}`;
 }
 
-export function parseGithub(body: unknown): NormalizedItem[] {
+export function parseGithub(body: unknown): FetchResult {
     const { items } = githubResponseSchema.parse(body);
     const out: NormalizedItem[] = [];
+    let skipped = 0;
 
     for (const raw of items) {
         const parsed = repoSchema.safeParse(raw);
-        if (!parsed.success) continue;
+        if (!parsed.success) {
+            skipped++;
+            continue;
+        }
         const repo = parsed.data;
 
         const title = repo.description ? `${repo.full_name}: ${repo.description}` : repo.full_name;
@@ -47,10 +51,10 @@ export function parseGithub(body: unknown): NormalizedItem[] {
             publishedAt: new Date(repo.created_at),
         });
     }
-    return out;
+    return { items: out, skipped };
 }
 
-export async function fetchGithub(ctx: FetchContext): Promise<NormalizedItem[]> {
+export async function fetchGithub(ctx: FetchContext): Promise<FetchResult> {
     const token = ctx.env?.GITHUB_TOKEN;
     const headers: Record<string, string> = {
         Accept: "application/vnd.github+json",

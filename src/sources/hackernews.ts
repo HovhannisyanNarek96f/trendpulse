@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { fetchJson } from "../lib/http";
-import type { FetchContext, NormalizedItem } from "./types";
+import type { FetchContext, FetchResult, NormalizedItem } from "./types";
 
 const API = "https://hn.algolia.com/api/v1/search_by_date";
 export const HN_MIN_POINTS = 50;
@@ -35,13 +35,17 @@ export function buildHackerNewsUrl(now: Date): string {
  * Validates each hit on its own: one malformed record is skipped, not allowed to fail the run.
  * Stories without a URL (Ask HN etc.) link to the HN discussion.
  */
-export function parseHackerNews(body: unknown): NormalizedItem[] {
+export function parseHackerNews(body: unknown): FetchResult {
     const { hits } = hnResponseSchema.parse(body);
     const out: NormalizedItem[] = [];
+    let skipped = 0;
 
     for (const raw of hits) {
         const parsed = hitSchema.safeParse(raw);
-        if (!parsed.success || !parsed.data.title) continue;
+        if (!parsed.success || !parsed.data.title) {
+            skipped++;
+            continue;
+        }
         const hit = parsed.data;
 
         const discussion = `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`;
@@ -55,10 +59,10 @@ export function parseHackerNews(body: unknown): NormalizedItem[] {
             publishedAt: new Date(hit.created_at_i * 1000),
         });
     }
-    return out;
+    return { items: out, skipped };
 }
 
-export async function fetchHackerNews(ctx: FetchContext): Promise<NormalizedItem[]> {
+export async function fetchHackerNews(ctx: FetchContext): Promise<FetchResult> {
     const body = await fetchJson(buildHackerNewsUrl(ctx.now), {}, ctx.http);
     return parseHackerNews(body);
 }

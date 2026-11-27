@@ -18,4 +18,10 @@ export interface FetchContext {
     env?: Record<string, string | undefined>;
 }
 
-export type SourceFetcher = (ctx: FetchContext) => Promise<NormalizedItem[]>;
+/** What an adapter returns: valid items, plus how many upstream records failed validation. */
+export interface FetchResult {
+    items: NormalizedItem[];
+    skipped: number;
+}
+
+export type SourceFetcher = (ctx: FetchContext) => Promise<FetchResult>;

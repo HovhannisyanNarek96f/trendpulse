@@ -9,8 +9,9 @@ const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${
 
 describe("Hacker News adapter", () => {
     it("normalizes valid stories and skips untitled or malformed hits", () => {
-        const items = parseHackerNews(fixture("hackernews.json"));
+        const { items, skipped } = parseHackerNews(fixture("hackernews.json"));
         expect(items.map(i => i.externalId)).toEqual(["41000001", "41000002"]);
+        expect(skipped).toBeGreaterThan(0);
         expect(items[0]).toMatchObject({
             source: "hackernews",
             title: "Show HN: A tiny vector database in Rust",
@@ -22,13 +23,13 @@ describe("Hacker News adapter", () => {
     });
 
     it("links URL-less stories to the HN discussion", () => {
-        const items = parseHackerNews(fixture("hackernews.json"));
+        const { items } = parseHackerNews(fixture("hackernews.json"));
         expect(items[1]!.url).toBe("https://news.ycombinator.com/item?id=41000002");
     });
 
     it("never emits non-http(s) URLs (stored XSS guard)", () => {
         const base = { title: "t", author: "x", points: 100, created_at_i: 1764150000 };
-        const items = parseHackerNews({
+        const { items } = parseHackerNews({
             hits: [
                 { ...base, objectID: "1", url: "javascript:alert(document.cookie)" },
                 { ...base, objectID: "2", url: "data:text/html,<script>alert(1)</script>" },
@@ -55,8 +56,9 @@ describe("Hacker News adapter", () => {
 
 describe("GitHub adapter", () => {
     it("normalizes repos, uses description in the title, and skips malformed records", () => {
-        const items = parseGithub(fixture("github.json"));
+        const { items, skipped } = parseGithub(fixture("github.json"));
         expect(items).toHaveLength(2);
+        expect(skipped).toBeGreaterThan(0);
         expect(items[0]).toMatchObject({
             source: "github",
             externalId: "900001",
@@ -76,7 +78,7 @@ describe("GitHub adapter", () => {
             created_at: "2026-11-20T00:00:00Z",
             owner: { login: "a" },
         };
-        const items = parseGithub({
+        const { items, skipped } = parseGithub({
             items: [
                 { ...repo, id: 1, html_url: "javascript:alert(1)" },
                 { ...repo, id: 2, html_url: "https://evil.example/a/b" },
@@ -84,6 +86,7 @@ describe("GitHub adapter", () => {
             ],
         });
         expect(items.map(i => i.externalId)).toEqual(["3"]);
+        expect(skipped).toBe(2);
     });
 
     it("searches repos created in the last 7 days, most stars first", () => {
