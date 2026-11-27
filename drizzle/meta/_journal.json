@@ -36,6 +36,13 @@
       "when": 1795758520793,
       "tag": "0004_item_embeddings",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795759025617,
+      "tag": "0005_items_title_fts",
+      "breakpoints": true
     }
   ]
 }

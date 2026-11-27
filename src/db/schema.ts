@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, integer, pgEnum, pgTable, real, serial, text, timestamp, uniqueIndex, vector } from "drizzle-orm/pg-core";
 
 export const SOURCES = ["hackernews", "github"] as const;
@@ -47,6 +48,8 @@ export const items = pgTable(
         // Serves the feed query: ORDER BY published_at DESC, id DESC with keyset pagination.
         index("items_published_at_id_idx").on(table.publishedAt.desc(), table.id.desc()),
         index("items_source_published_at_idx").on(table.source, table.publishedAt.desc()),
+        // Full-text search (spec 005). Queries must use the identical expression to hit this index.
+        index("items_title_fts_idx").using("gin", sql`to_tsvector('english', ${table.title})`),
     ]
 );
 

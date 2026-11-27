@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "trendpulse": {
+      "command": "npx",
+      "args": ["tsx", "--env-file-if-exists=.env", "scripts/mcp.ts"]
+    }
+  }
+}

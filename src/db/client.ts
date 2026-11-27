@@ -24,7 +24,8 @@ export function connect(): { db: Db; close: () => Promise<void> } {
         throw new Error("DATABASE_URL is not set. Copy .env.example to .env and start Postgres (docker compose up -d).");
     }
 
-    const sql = postgres(url, { max: 5 });
+    // onnotice: Postgres NOTICEs would otherwise go to stdout, which breaks stdio protocols (MCP).
+    const sql = postgres(url, { max: 5, onnotice: () => {} });
     cached = {
         db: drizzle(sql, { schema }) as unknown as Db,
         close: async () => {

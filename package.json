@@ -17,10 +17,13 @@
     "ingest": "tsx --env-file-if-exists=.env scripts/ingest.ts",
     "classify": "tsx --env-file-if-exists=.env scripts/classify.ts",
     "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
-    "embed": "tsx --env-file-if-exists=.env scripts/embed.ts"
+    "embed": "tsx --env-file-if-exists=.env scripts/embed.ts",
+    "mcp": "tsx --env-file-if-exists=.env scripts/mcp.ts",
+    "mcp:smoke": "tsx --env-file-if-exists=.env scripts/mcp-smoke.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "drizzle-orm": "^0.45.4",
     "next": "^15.5.29",
     "postgres": "^4.1.1",
