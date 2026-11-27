@@ -34,3 +34,12 @@ export function connect(): { db: Db; close: () => Promise<void> } {
     };
     return cached;
 }
+
+/**
+ * Rows from db.execute(): postgres-js returns an array, PGlite returns { rows }.
+ * Keeps raw-SQL helpers driver-agnostic like the Db type.
+ */
+export function rowsOf<T>(result: unknown): T[] {
+    if (Array.isArray(result)) return result as T[];
+    return ((result as { rows?: T[] }).rows ?? []) as T[];
+}

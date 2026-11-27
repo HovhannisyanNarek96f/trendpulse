@@ -1,6 +1,6 @@
 import { connect } from "../src/db/client";
 import { SOURCES, type Source } from "../src/db/schema";
-import { runIngest } from "../src/ingest/run";
+import { runIngest, SKIPPED_RATIO_WARN, skippedRatio } from "../src/ingest/run";
 import { fetchers } from "../src/sources";
 
 // Usage: npm run ingest              -> all sources
@@ -25,7 +25,14 @@ async function main() {
             const ms = Date.now() - started;
 
             if (result.status === "succeeded") {
-                console.log(`[ingest] ${source}: fetched=${result.fetched} upserted=${result.upserted} (${ms}ms, run #${result.runId})`);
+                console.log(
+                    `[ingest] ${source}: fetched=${result.fetched} upserted=${result.upserted} skipped=${result.skipped} (${ms}ms, run #${result.runId})`
+                );
+                if (skippedRatio(result) > SKIPPED_RATIO_WARN) {
+                    console.warn(`[ingest] ${source}: ${Math.round(skippedRatio(result) * 100)}% of records failed validation`);
+                }
+            } else if (result.status === "locked") {
+                console.log(`[ingest] ${source}: another run holds the lock, skipped`);
             } else {
                 failed++;
                 console.error(`[ingest] ${source}: FAILED after ${ms}ms (run #${result.runId}): ${result.error}`);

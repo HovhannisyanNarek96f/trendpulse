@@ -31,6 +31,8 @@ jobs:
 
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse
+      # Enables tests that need real Postgres sessions (e.g. advisory-lock concurrency).
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/trendpulse
 
     steps:
       - uses: actions/checkout@v4
@@ -45,11 +47,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit + integration tests (PGlite)
-        run: npm test
-
       - name: Migrations apply cleanly to real Postgres 16
         run: npm run db:migrate
+
+      - name: Unit + integration tests (PGlite and real Postgres)
+        run: npm test
 
       - name: Schema and migrations are in sync
         run: |

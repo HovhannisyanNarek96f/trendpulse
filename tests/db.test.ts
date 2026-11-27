@@ -106,11 +106,13 @@ describe("listItems (keyset pagination)", () => {
 
 describe("runIngest", () => {
     it("records a successful run with counts", async () => {
-        const result = await runIngest(db, "hackernews", async () => [item(1), item(2)], { now: new Date() });
-        expect(result).toMatchObject({ status: "succeeded", fetched: 2, upserted: 2 });
+        const result = await runIngest(db, "hackernews", async () => ({ items: [item(1), item(2)], skipped: 1 }), {
+            now: new Date(),
+        });
+        expect(result).toMatchObject({ status: "succeeded", fetched: 2, upserted: 2, skipped: 1 });
 
         const [run] = await db.select().from(schema.ingestRuns);
-        expect(run).toMatchObject({ status: "succeeded", fetched: 2, upserted: 2, error: null });
+        expect(run).toMatchObject({ status: "succeeded", fetched: 2, upserted: 2, skipped: 1, error: null });
         expect(run!.finishedAt).not.toBeNull();
     });
 
@@ -127,6 +129,18 @@ describe("runIngest", () => {
 
         const [run] = await db.select().from(schema.ingestRuns);
         expect(run).toMatchObject({ source: "github", status: "failed", error: "upstream exploded" });
+        expect(await db.select().from(schema.items)).toHaveLength(0);
+    });
+
+    it("records a failed run when the upsert itself fails, and rolls back partial writes", async () => {
+        const bad = item(2, { title: null as unknown as string }); // violates NOT NULL
+        const result = await runIngest(db, "hackernews", async () => ({ items: [item(1), bad], skipped: 0 }), {
+            now: new Date(),
+        });
+        expect(result.status).toBe("failed");
+
+        const [run] = await db.select().from(schema.ingestRuns);
+        expect(run).toMatchObject({ status: "failed", fetched: 2 });
         expect(await db.select().from(schema.items)).toHaveLength(0);
     });
 });

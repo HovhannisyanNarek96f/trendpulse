@@ -45,6 +45,8 @@ export const ingestRuns = pgTable(
         finishedAt: timestamp("finished_at", { withTimezone: true }),
         fetched: integer("fetched").notNull().default(0),
         upserted: integer("upserted").notNull().default(0),
+        /** Upstream records that failed validation. A rising ratio means the API changed under us. */
+        skipped: integer("skipped").notNull().default(0),
         error: text("error"),
     },
     table => [index("ingest_runs_source_started_at_idx").on(table.source, table.startedAt.desc())]
