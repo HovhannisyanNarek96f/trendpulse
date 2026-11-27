@@ -1,0 +1,7 @@
+{
+  "app": "npx tsx bin/trendpulse.ts",
+  "context": {
+    "appSecretName": "trendpulse/app",
+    "alarmEmail": ""
+  }
+}
