@@ -1,7 +1,4 @@
-import { PGlite } from "@electric-sql/pglite";
-import { vector } from "@electric-sql/pglite-pgvector";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { Db } from "../src/db/client";
@@ -14,24 +11,22 @@ import { runIngest } from "../src/ingest/run";
 import { decodeCursor, encodeCursor, listItems, upsertItems } from "../src/items/repository";
 import { getItem, nearestItems, similarItems } from "../src/items/similar";
 import type { NormalizedItem } from "../src/sources/types";
+import { createTestDb } from "./helpers/db";
 
 // Real Postgres (PGlite, in-process WASM) with the real migrations: no Docker needed.
 let client: PGlite;
 let db: Db;
+let reset: () => Promise<void>;
 
 beforeAll(async () => {
-    client = new PGlite({ extensions: { vector } });
-    db = drizzle(client, { schema }) as unknown as Db;
-    await migrate(drizzle(client), { migrationsFolder: "drizzle" });
+    ({ client, db, reset } = await createTestDb());
 });
 
 afterAll(async () => {
     await client.close();
 });
 
-beforeEach(async () => {
-    await client.exec("TRUNCATE items, ingest_runs, item_classifications, item_embeddings RESTART IDENTITY CASCADE");
-});
+beforeEach(() => reset());
 
 const item = (n: number, overrides: Partial<NormalizedItem> = {}): NormalizedItem => ({
     source: "hackernews",

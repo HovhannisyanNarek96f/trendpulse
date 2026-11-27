@@ -59,3 +59,15 @@ This project is built with AI coding agents (Claude Code, OpenAI Codex). The rul
 - **Found:** the small model is weak on jargon (llama.cpp example in the spec). Recorded as a known limitation with options, not hidden.
 - **Supply chain:** `@electric-sql/pglite-pgvector@0.1.0` was 4 days old. Checked that it's the official package from the PGlite repo, with an exact peer dependency on `pglite@0.6.0` and no install scripts. It's a dev dependency (tests only).
 - **Ops note:** running `next build` while `next dev` runs corrupts the shared `.next` folder (stale vendor chunks → 500s). Stop dev or delete `.next` first.
+
+### v0.4 — AWS scheduling (spec 004), 27 Nov 2026
+- **Agent:**
+  - job messages (Zod discriminated union), `handleJob` dispatcher, SQS worker with partial batch failures and EMF metrics
+  - CDK stack: EventBridge → SQS → Lambda, DLQ, alarms, SNS
+  - CDK assertion tests and a bundle smoke script
+- **Verified:**
+  - 57 app tests, including duplicate delivery and poison messages.
+  - 8 infra assertion tests; `cdk synth` passes.
+  - The **bundled** worker from `cdk.out` processed a real SQS-shaped event against Docker Postgres: live HN ingest (79), EMF line, classify, malformed message rejected.
+- **Not verified:** a real deploy (no AWS account on this machine). Deploy steps and cost are in the spec.
+- **Design note:** embeddings stay out of Lambda (ONNX + model > 250 MB zip limit). Recorded in the spec with options.

@@ -77,6 +77,33 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Spec 004: the AWS stack must type-check, pass its assertions and synthesize (no AWS credentials needed).
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/package-lock.json
+      # The worker bundle resolves app dependencies from the root node_modules.
+      - run: npm ci
+      - run: npm ci
+        working-directory: infra
+      - run: npm run typecheck
+        working-directory: infra
+      - run: npm test
+        working-directory: infra
+      - name: cdk synth
+        run: npx cdk synth --quiet
+        working-directory: infra
+        env:
+          CDK_DEFAULT_REGION: eu-central-1
+
   # Spec 002: gate the LLM classifier on the golden set. Runs only when the OPENAI_API_KEY
   # repository secret is configured (forks and PRs from forks don't get secrets).
   eval-llm:
