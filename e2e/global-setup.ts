@@ -1,8 +1,8 @@
 import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
 import type { Db } from "../src/db/client";
+import { ensureDatabase } from "../src/db/ensure";
 import * as schema from "../src/db/schema";
 import { createHashingEmbedder } from "../src/embeddings/hashing";
 import { embedPending } from "../src/embeddings/run";
@@ -12,24 +12,11 @@ import { SEED } from "./seed";
 
 /** Creates (if needed), migrates and seeds the E2E database with deterministic data. */
 export default async function globalSetup() {
-    const url = new URL(E2E_DATABASE_URL);
-    const dbName = url.pathname.slice(1);
-    if (!/^[a-z0-9_]+$/.test(dbName)) throw new Error(`Unsafe E2E database name: ${dbName}`);
-
-    const adminUrl = new URL(url);
-    adminUrl.pathname = "/postgres";
-    const admin = postgres(adminUrl.toString(), { max: 1, onnotice: () => {} });
-    try {
-        const [exists] = await admin`select 1 from pg_database where datname = ${dbName}`;
-        if (!exists) await admin.unsafe(`create database ${dbName}`);
-    } finally {
-        await admin.end();
-    }
+    await ensureDatabase(E2E_DATABASE_URL);
 
     const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
     try {
         const db = drizzle(sql, { schema }) as unknown as Db;
-        await migrate(drizzle(sql), { migrationsFolder: "drizzle" });
         await sql`truncate items, ingest_runs, item_classifications, item_embeddings restart identity cascade`;
 
         await upsertItems(db, SEED.map(({ category: _category, ...item }) => item));

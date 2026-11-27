@@ -11,7 +11,11 @@ export function createClassifier(env: Record<string, string | undefined>, name =
     if (kind === "heuristic") return createHeuristicClassifier();
     if (kind === "openai") {
         if (!env.OPENAI_API_KEY) throw new Error("CLASSIFIER=openai needs OPENAI_API_KEY (see .env.example)");
-        return createOpenAIClassifier({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL || undefined });
+        return createOpenAIClassifier({
+            apiKey: env.OPENAI_API_KEY,
+            model: env.OPENAI_MODEL || undefined,
+            baseUrl: env.OPENAI_BASE_URL || undefined,
+        });
     }
     throw new Error(`Unknown classifier "${kind}". Use openai or heuristic.`);
 }

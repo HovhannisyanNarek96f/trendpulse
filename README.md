@@ -45,6 +45,7 @@ npm run dev                   # http://localhost:3000
 Other commands:
 - `npm run mcp`: MCP server over stdio. Claude Code picks it up from `.mcp.json`. `npm run mcp:smoke` drives it end to end.
 - `npm run eval -- --classifier heuristic --min-macro-precision 0.8`: classifier eval gate ([evals/](evals/README.md)).
+- `npm run drills -- setup` + `npm run drills:upstream`: failure drills (outages, schema changes, misbehaving LLM, lock contention, missing indexes) in [docs/FAILURE_DRILLS.md](docs/FAILURE_DRILLS.md).
 - `docker compose --profile observability up -d`, then set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`: traces in Jaeger at http://localhost:16686.
 
 API: `GET /api/items?source=github&category=ai&limit=20&cursor=<nextCursor>` · `GET /api/items/:id/similar` · `GET /api/health`

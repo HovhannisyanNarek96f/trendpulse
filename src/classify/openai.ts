@@ -8,7 +8,7 @@ import type { Classification, Classifier, ClassifyInput } from "./types";
 
 export const PROMPT_VERSION = "v1";
 export const DEFAULT_OPENAI_MODEL = "gpt-4.1-mini";
-const API = "https://api.openai.com/v1/chat/completions";
+export const OPENAI_BASE_URL = "https://api.openai.com/v1";
 export const MAX_TITLE_CHARS = 300;
 
 export const SYSTEM_PROMPT = [
@@ -63,13 +63,22 @@ export function buildUserMessage(input: ClassifyInput): string {
 export interface OpenAIClassifierOptions {
     apiKey: string;
     model?: string;
+    /** Overridable (OPENAI_BASE_URL) for failure drills or an OpenAI-compatible gateway. */
+    baseUrl?: string;
     http?: RetryOptions;
 }
 
-export function createOpenAIClassifier({ apiKey, model = DEFAULT_OPENAI_MODEL, http }: OpenAIClassifierOptions): Classifier {
+export function createOpenAIClassifier({
+    apiKey,
+    model = DEFAULT_OPENAI_MODEL,
+    baseUrl = OPENAI_BASE_URL,
+    http,
+}: OpenAIClassifierOptions): Classifier {
+    const endpoint = `${baseUrl.replace(/\/$/, "")}/chat/completions`;
+
     async function complete(input: ClassifyInput): Promise<Classification> {
         const body = await fetchJson(
-            API,
+            endpoint,
             {
                 method: "POST",
                 headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
